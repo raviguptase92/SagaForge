@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: sagaforge-demo-app
+
+server:
+  port: 8080
+
+# Kafka (optional for demo; can run without broker for in-process saga)
+spring.kafka:
+  bootstrap-servers: localhost:9092
+  consumer:
+    group-id: sagaforge-demo
+  producer:
+    key-serializer: org.apache.kafka.common.serialization.StringSerializer
+    value-serializer: org.apache.kafka.common.serialization.ByteArraySerializer
+
+# Swagger / OpenAPI
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+
+# Demo: simulate failures (e.g. reserve-payment=fail to test compensation)
+sagaforge:
+  demo:
+    fail-step: none  # set to reserve-payment, reserve-inventory, or schedule-shipment to test

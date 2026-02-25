@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sagaforge-demo
+  labels:
+    app: sagaforge-demo
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: sagaforge-demo
+  template:
+    metadata:
+      labels:
+        app: sagaforge-demo
+    spec:
+      containers:
+        - name: demo-app
+          image: sagaforge-demo:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
+              value: "kafka-broker:9092"
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "100m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8080
+            initialDelaySeconds: 20
+            periodSeconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sagaforge-demo
+spec:
+  selector:
+    app: sagaforge-demo
+  ports:
+    - port: 80
+      targetPort: 8080
+  type: ClusterIP
